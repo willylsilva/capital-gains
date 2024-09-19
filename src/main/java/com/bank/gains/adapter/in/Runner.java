@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.math.BigDecimal;
 import java.util.List;
 
 @Component
@@ -67,7 +68,7 @@ public class Runner implements CommandLineRunner {
     private List<OperationDTO> toDTO(List<Operation> operation) {
         return operation.stream().map(it -> new OperationDTO(
                 it.operation(),
-                it.unitCost(),
+                BigDecimal.valueOf(it.unitCost()),
                 it.quantity()
         )).toList();
     }

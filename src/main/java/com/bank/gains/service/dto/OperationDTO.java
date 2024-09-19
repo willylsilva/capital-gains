@@ -1,8 +1,10 @@
 package com.bank.gains.service.dto;
 
+import java.math.BigDecimal;
+
 public record OperationDTO(
         String operation,
-        double unitCost,
+        BigDecimal unitCost,
         int quantity
 ) {
 }
