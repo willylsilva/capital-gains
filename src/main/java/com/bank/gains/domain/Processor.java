@@ -14,7 +14,7 @@ public class Processor {
     private BigDecimal profit;
     private BigDecimal totalCost;
     private int totalQuantity;
-    private static final BigDecimal ZERO = BigDecimal.ZERO.setScale(2);
+    private static final BigDecimal ZERO = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
     private static final BigDecimal LIMIT_VALUE = BigDecimal.valueOf(20000);
     private static final BigDecimal TAX = BigDecimal.valueOf(0.20);
 
@@ -29,35 +29,44 @@ public class Processor {
 
         dto.forEach(it -> {
             if (BUY.equals(it.operation())) {
-                totalCost = totalCost.add(it.unitCost().multiply(BigDecimal.valueOf(it.quantity())));
-                totalQuantity += it.quantity();
+                processBuy(it);
                 taxes.add(new Tax(ZERO));
             } else if (SELL.equals(it.operation())) {
-
-                BigDecimal weightedAvgCost = totalCost.divide(BigDecimal.valueOf(totalQuantity), RoundingMode.HALF_UP);
-                BigDecimal currentProfit = it.unitCost().subtract(weightedAvgCost).multiply(BigDecimal.valueOf(it.quantity()));
-                profit = profit.add(currentProfit);
-
-                BigDecimal saleValue = it.unitCost().multiply(BigDecimal.valueOf(it.quantity()));
-                if (saleValue.compareTo(LIMIT_VALUE) > 0) {
-                    if (profit.compareTo(BigDecimal.ZERO) > 0) {
-                        BigDecimal taxValue = profit.multiply(TAX).setScale(2, RoundingMode.HALF_UP);
-                        taxes.add(new Tax(taxValue));
-                        profit = BigDecimal.ZERO;
-                    } else {
-                        taxes.add(new Tax(ZERO));
-                    }
-                } else {
-                    taxes.add(new Tax(ZERO));
-                }
-
-                totalQuantity -= it.quantity();
-                totalCost = totalCost.subtract(weightedAvgCost.multiply(BigDecimal.valueOf(it.quantity())));
+                var tax = processSell(it);
+                taxes.add(new Tax(tax));
             }
         });
-
-        profit = BigDecimal.ZERO;
-
         return taxes;
+    }
+
+    private void processBuy(OperationDTO buy) {
+        totalCost = totalCost.add(buy.unitCost().multiply(BigDecimal.valueOf(buy.quantity())));
+        totalQuantity += buy.quantity();
+    }
+
+    private BigDecimal processSell(OperationDTO sell) {
+        var weightedAvgCost = totalCost.divide(BigDecimal.valueOf(totalQuantity), RoundingMode.HALF_UP);
+        var currentProfit = sell.unitCost().subtract(weightedAvgCost).multiply(BigDecimal.valueOf(sell.quantity()));
+
+        profit = profit.add(currentProfit);
+
+        var taxValue = ZERO;
+        var saleValue = sell.unitCost().multiply(BigDecimal.valueOf(sell.quantity()));
+
+        if (saleValue.compareTo(LIMIT_VALUE) > 0) {
+            if (profit.compareTo(BigDecimal.ZERO) > 0) {
+                taxValue = profit.multiply(TAX).setScale(2, RoundingMode.HALF_UP);
+                profit = BigDecimal.ZERO;
+            }
+        }
+
+        totalAfterSell(sell, weightedAvgCost);
+
+        return taxValue;
+    }
+
+    private void totalAfterSell(OperationDTO sell, BigDecimal weightedAvgCost) {
+        totalQuantity -= sell.quantity();
+        totalCost = totalCost.subtract(weightedAvgCost.multiply(BigDecimal.valueOf(sell.quantity())));
     }
 }
