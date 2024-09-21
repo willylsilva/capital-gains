@@ -5,6 +5,15 @@ Calculate 20% tax rate after selling more than 20000 in operations.
 - Java 21
 - Hexagonal architecture
 
+# How to Execute
+```
+0 - unzip the capital-gains.zip
+1 - ./mvnw clean package
+2 - docker build -t capital-gains .
+3 - docker run -it capital-gains
+4 - insert your Json
+```
+
 # Assumptions
 - Input data as Json via stdin
 - Example
@@ -18,13 +27,4 @@ or
 
 Output:
 [{"tax":0.00},{"tax":10000.00},{"tax":0.00}]
-```
-
-# How to Execute
-```
-0 - unzip the capital-gains.zip
-1 - ./mvnw clean package
-2 - docker build -t capital-gains .
-3 - docker run -it capital-gains
-4 - insert your Json
 ```
