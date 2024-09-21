@@ -12,7 +12,11 @@ Calculate 20% tax rate after selling more than 20000 in operations.
 - Input data as Json via stdin
 
 # How to Execute
-
+```
+1 - ./mvnw clean package
+2 - docker build -t capital-gains .
+3 - docker run -it capital-gains
+```
 
 ## Getting started
 

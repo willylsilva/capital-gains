@@ -28,12 +28,12 @@ public class Processor {
         var taxes = new ArrayList<Tax>();
 
         dto.forEach(it -> {
-            if (BUY.equals(it.operation())) {
-                processBuy(it);
-                taxes.add(new Tax(ZERO));
-            } else if (SELL.equals(it.operation())) {
+            if (SELL.equals(it.operation())) {
                 var tax = processSell(it);
                 taxes.add(new Tax(tax));
+            } else {
+                processBuy(it);
+                taxes.add(new Tax(ZERO));
             }
         });
         return taxes;
