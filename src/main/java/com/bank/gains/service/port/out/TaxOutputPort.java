@@ -1,4 +1,4 @@
-package com.bank.gains.service.port.in;
+package com.bank.gains.service.port.out;
 
 import com.bank.gains.service.dto.TaxDTO;
 

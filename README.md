@@ -1,5 +1,17 @@
 # capital-gains
 
+Calculate 20% tax rate after selling more than 20000 in operations.
+
+# Technologies
+
+- Java 21
+- Spring Boot 3.3.3
+- Hexagonal architecture
+
+# Assumptions
+- Input data as Json via stdin
+
+# How to Execute
 
 
 ## Getting started
