@@ -10,7 +10,6 @@ import java.util.List;
 public class Processor {
 
     private static final String SELL = "sell";
-    private static final String BUY = "buy";
     private BigDecimal profit;
     private BigDecimal totalCost;
     private int totalQuantity;
@@ -19,9 +18,7 @@ public class Processor {
     private static final BigDecimal TAX = BigDecimal.valueOf(0.20);
 
     public Processor() {
-        this.totalCost = BigDecimal.ZERO;
-        this.totalQuantity = 0;
-        this.profit = BigDecimal.ZERO;
+        reset();
     }
 
     public List<Tax> tax(List<OperationDTO> dto) {
@@ -36,6 +33,8 @@ public class Processor {
                 taxes.add(new Tax(ZERO));
             }
         });
+
+        reset();
         return taxes;
     }
 
@@ -68,5 +67,11 @@ public class Processor {
     private void totalAfterSell(OperationDTO sell, BigDecimal weightedAvgCost) {
         totalQuantity -= sell.quantity();
         totalCost = totalCost.subtract(weightedAvgCost.multiply(BigDecimal.valueOf(sell.quantity())));
+    }
+
+    private void reset() {
+        this.totalCost = BigDecimal.ZERO;
+        this.totalQuantity = 0;
+        this.profit = BigDecimal.ZERO;
     }
 }
