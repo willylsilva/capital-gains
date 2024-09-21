@@ -5,6 +5,10 @@ Calculate 20% tax rate after selling more than 20000 in operations.
 - Java 21
 - Hexagonal architecture
 
+# Requirements
+- Maven
+- Java 21
+- 
 # How to Execute
 ```
 0 - unzip the capital-gains.zip
