@@ -8,7 +8,7 @@ Calculate 20% tax rate after selling more than 20000 in operations.
 # Requirements
 - Maven
 - Java 21
-- git
+
 # How to Execute
 ```
 0 - unzip the java.zip
