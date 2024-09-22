@@ -11,7 +11,7 @@ Calculate 20% tax rate after selling more than 20000 in operations.
 - git
 # How to Execute
 ```
-0 - unzip the capital-gains.zip
+0 - unzip the java.zip
 1 - ./mvnw clean package
 2 - docker build -t capital-gains .
 3 - docker run -it capital-gains
