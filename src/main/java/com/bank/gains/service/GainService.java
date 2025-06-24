@@ -18,6 +18,6 @@ public class GainService {
 
     public void calculate(List<OperationDTO> dto) {
         var taxes = processor.tax(dto);
-        outputHandler.send(taxes.stream().map(it -> new TaxDTO(it.tax())).toList());
+        outputHandler.send(taxes.stream().map(it -> new TaxDTO(it.tax(), it.error())).toList());
     }
 }

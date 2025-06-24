@@ -31,6 +31,19 @@ class ProcessorTest {
     }
 
     @Test
+    void shouldReturnErrorWhenSoldMoreThanYouHave() {
+        var processor = new Processor();
+        var operations = List.of(
+                new OperationDTO("buy", BigDecimal.valueOf(5.00), 1000),
+                new OperationDTO("sell", BigDecimal.valueOf(10.00), 2000)
+        );
+
+        var taxes = processor.tax(operations);
+        assertEquals(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP), taxes.get(0).tax());
+        assertEquals("Can't sell more stocks than you have", taxes.get(1).error());
+    }
+
+    @Test
     void shouldNoTaxOnHighProfitWhenSellUnderLimit() {
         var processor = new Processor();
         var operations = List.of(

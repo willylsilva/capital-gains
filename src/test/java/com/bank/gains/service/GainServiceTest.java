@@ -21,7 +21,7 @@ class GainServiceTest {
         Processor processor = mock(Processor.class);
         GainService service = new GainService(outputPort, processor);
 
-        var tax = new Tax(BigDecimal.ZERO);
+        var tax = new Tax(BigDecimal.ZERO, "");
         List<OperationDTO> operations = List.of(new OperationDTO("buy", BigDecimal.valueOf(10.00), 100));
 
         doNothing().when(outputPort).send(anyList());

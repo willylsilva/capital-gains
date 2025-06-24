@@ -24,13 +24,13 @@ public class TaxOutputHandlerTest {
     @BeforeEach
     public void setUp() {
         System.setOut(new PrintStream(outContent));
-        mapper = mock(ObjectMapper.class);
+        mapper = spy(ObjectMapper.class);
         handler = new TaxOutputHandler(mapper);
     }
 
     @Test
     public void shouldPrintAValidJsonList() throws JsonProcessingException {
-        List<TaxDTO> taxes = List.of(new TaxDTO(BigDecimal.valueOf(10.00)));
+        List<TaxDTO> taxes = List.of(new TaxDTO(BigDecimal.valueOf(10.00), null));
         String jsonOutput = "[{\"tax\":10.00}]";
         when(mapper.writeValueAsString(taxes)).thenReturn(jsonOutput);
 
@@ -42,7 +42,7 @@ public class TaxOutputHandlerTest {
 
     @Test
     public void shouldThrownAnException() throws JsonProcessingException {
-        List<TaxDTO> taxes = List.of(new TaxDTO(BigDecimal.valueOf(10.00)));
+        List<TaxDTO> taxes = List.of(new TaxDTO(BigDecimal.valueOf(10.00), null));
         when(mapper.writeValueAsString(taxes)).thenThrow(new JsonProcessingException("Error") {
         });
 
@@ -53,4 +53,16 @@ public class TaxOutputHandlerTest {
         assertEquals("Error", exception.getCause().getMessage());
         verify(mapper, times(1)).writeValueAsString(taxes);
     }
+
+    @Test
+    public void shouldReturnErrorAttribute() {
+        List<TaxDTO> taxes = List.of(new TaxDTO(BigDecimal.valueOf(10.00), null), new TaxDTO(null, "Can't sell more stocks than you have"));
+
+        String jsonOutput = "[{\"tax\":0.00},{\"error\":\"Can't sell more stocks than you have\"}]";
+
+        handler.send(taxes);
+
+        assertEquals(jsonOutput + System.lineSeparator(), outContent.toString());
+    }
+
 }

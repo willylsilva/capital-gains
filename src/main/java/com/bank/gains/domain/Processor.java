@@ -5,6 +5,7 @@ import com.bank.gains.service.dto.OperationDTO;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.IllegalFormatWidthException;
 import java.util.List;
 
 public class Processor {
@@ -21,16 +22,25 @@ public class Processor {
         reset();
     }
 
+    // 1 - Transformar a lista em string
+    // 2 - Objeto com 2 atributos, tax, error
+    // 3 - 2 Objetos diferentes
+
+
     public List<Tax> tax(List<OperationDTO> dto) {
         var taxes = new ArrayList<Tax>();
 
         dto.forEach(it -> {
             if (SELL.equals(it.operation())) {
-                var tax = processSell(it);
-                taxes.add(new Tax(tax));
+                try {
+                    var tax = processSell(it);
+                    taxes.add(new Tax(tax, null));
+                } catch (IllegalArgumentException e) {
+                    taxes.add(new Tax(null, e.getMessage()));
+                }
             } else {
                 processBuy(it);
-                taxes.add(new Tax(ZERO));
+                taxes.add(new Tax(ZERO, null));
             }
         });
 
@@ -43,7 +53,15 @@ public class Processor {
         totalQuantity += buy.quantity();
     }
 
+    private void checkQuantity(int quantity) {
+        if (this.totalQuantity < quantity) {
+            throw new IllegalArgumentException("Can't sell more stocks than you have");
+        }
+    }
+
     private BigDecimal processSell(OperationDTO sell) {
+        checkQuantity(sell.quantity());
+
         var weightedAvgCost = totalCost.divide(BigDecimal.valueOf(totalQuantity), RoundingMode.HALF_UP);
         var currentProfit = sell.unitCost().subtract(weightedAvgCost).multiply(BigDecimal.valueOf(sell.quantity()));
 
