@@ -1,7 +1,5 @@
 package com.bank.gains.domain;
 
-import com.bank.gains.service.dto.OperationDTO;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -9,69 +7,62 @@ import java.util.List;
 
 public class Processor {
 
-    private static final String SELL = "sell";
-    private BigDecimal profit;
-    private BigDecimal totalCost;
-    private int totalQuantity;
-    private static final BigDecimal ZERO = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
     private static final BigDecimal LIMIT_VALUE = BigDecimal.valueOf(20000);
-    private static final BigDecimal TAX = BigDecimal.valueOf(0.20);
+    private static final BigDecimal TAX_RATE = BigDecimal.valueOf(0.20);
 
-    public Processor() {
-        reset();
-    }
+    private BigDecimal totalCost = BigDecimal.ZERO;
+    private int totalQuantity = 0;
+    private BigDecimal accumulatedProfit = BigDecimal.ZERO;
 
-    public List<Tax> tax(List<OperationDTO> dto) {
-        var taxes = new ArrayList<Tax>();
+    public List<Tax> calculate(List<Operation> operations) {
+        var result = new ArrayList<Tax>();
 
-        dto.forEach(it -> {
-            if (SELL.equals(it.operation())) {
-                var tax = processSell(it);
-                taxes.add(new Tax(tax));
+        for (Operation op : operations) {
+            if (op.isBuy()) {
+                processBuy(op);
+                result.add(new Tax(BigDecimal.ZERO));
             } else {
-                processBuy(it);
-                taxes.add(new Tax(ZERO));
+                var tax = processSell(op);
+                result.add(new Tax(tax));
             }
-        });
+        }
 
-        reset();
-        return taxes;
+        return result;
     }
 
-    private void processBuy(OperationDTO buy) {
+    private void processBuy(Operation buy) {
         totalCost = totalCost.add(buy.unitCost().multiply(BigDecimal.valueOf(buy.quantity())));
         totalQuantity += buy.quantity();
     }
 
-    private BigDecimal processSell(OperationDTO sell) {
-        var weightedAvgCost = totalCost.divide(BigDecimal.valueOf(totalQuantity), RoundingMode.HALF_UP);
-        var currentProfit = sell.unitCost().subtract(weightedAvgCost).multiply(BigDecimal.valueOf(sell.quantity()));
+    private BigDecimal processSell(Operation sell) {
+        var quantity = BigDecimal.valueOf(sell.quantity());
+        var avg = totalCost.divide(BigDecimal.valueOf(totalQuantity), 2, RoundingMode.HALF_UP);
 
-        profit = profit.add(currentProfit);
+        var saleValue = sell.unitCost().multiply(quantity);
+        var currentProfit = sell.unitCost().subtract(avg).multiply(quantity);
 
-        var taxValue = ZERO;
-        var saleValue = sell.unitCost().multiply(BigDecimal.valueOf(sell.quantity()));
+        BigDecimal tax = BigDecimal.ZERO;
 
-        if (saleValue.compareTo(LIMIT_VALUE) > 0) {
-            if (profit.compareTo(BigDecimal.ZERO) > 0) {
-                taxValue = profit.multiply(TAX).setScale(2, RoundingMode.HALF_UP);
-                profit = BigDecimal.ZERO;
+        if (saleValue.compareTo(LIMIT_VALUE) <= 0) {
+            // Sale up to 20k
+            if (currentProfit.signum() < 0) {
+                accumulatedProfit = accumulatedProfit.add(currentProfit);
+            }
+        } else {
+            // Sale above 20k
+            accumulatedProfit = accumulatedProfit.add(currentProfit);
+
+            if (accumulatedProfit.compareTo(BigDecimal.ZERO) > 0) {
+                tax = accumulatedProfit.multiply(TAX_RATE).setScale(2, RoundingMode.HALF_UP);
+                accumulatedProfit = BigDecimal.ZERO;
             }
         }
 
-        totalAfterSell(sell, weightedAvgCost);
-
-        return taxValue;
-    }
-
-    private void totalAfterSell(OperationDTO sell, BigDecimal weightedAvgCost) {
+        // Update position
         totalQuantity -= sell.quantity();
-        totalCost = totalCost.subtract(weightedAvgCost.multiply(BigDecimal.valueOf(sell.quantity())));
-    }
+        totalCost = totalCost.subtract(avg.multiply(quantity));
 
-    private void reset() {
-        this.totalCost = BigDecimal.ZERO;
-        this.totalQuantity = 0;
-        this.profit = BigDecimal.ZERO;
+        return tax;
     }
 }

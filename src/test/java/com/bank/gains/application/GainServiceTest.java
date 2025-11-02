@@ -1,9 +1,9 @@
-package com.bank.gains.service;
+package com.bank.gains.application;
 
+import com.bank.gains.application.port.out.TaxOutputPort;
+import com.bank.gains.domain.Operation;
 import com.bank.gains.domain.Processor;
 import com.bank.gains.domain.Tax;
-import com.bank.gains.service.dto.OperationDTO;
-import com.bank.gains.service.port.out.TaxOutputPort;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -19,17 +19,17 @@ class GainServiceTest {
     void shouldReceiveAnList() {
         TaxOutputPort outputPort = mock(TaxOutputPort.class);
         Processor processor = mock(Processor.class);
-        GainService service = new GainService(outputPort, processor);
+        GainService service = new GainService(processor, outputPort);
 
         var tax = new Tax(BigDecimal.ZERO);
-        List<OperationDTO> operations = List.of(new OperationDTO("buy", BigDecimal.valueOf(10.00), 100));
+        List<Operation> operations = List.of(new Operation("buy", BigDecimal.valueOf(10.00), 100));
 
         doNothing().when(outputPort).send(anyList());
-        when(processor.tax(operations)).thenReturn(List.of(tax));
+        when(processor.calculate(operations)).thenReturn(List.of(tax));
 
         service.calculate(Collections.emptyList());
 
-        verify(processor, times(1)).tax(anyList());
+        verify(processor, times(1)).calculate(anyList());
         verify(outputPort, times(1)).send(anyList());
     }
 }
