@@ -68,7 +68,7 @@ cd capital-gains
 Run with interactive input:
 
 ```bash
-java -jar target/*-with-dependencies.jar
+java -jar target/gains*.jar
 ```
 
 Paste your JSON and press **ENTER**.
@@ -79,6 +79,7 @@ Paste your JSON and press **ENTER**.
 
 ```bash
 unzip capital-gains.zip
+cd capital-gains
 docker build -t capital-gains .
 docker run -it capital-gains
 ```
