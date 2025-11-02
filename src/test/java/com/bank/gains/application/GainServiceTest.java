@@ -17,7 +17,6 @@ class GainServiceTest {
 
     @Test
     void shouldCalculateTaxesAndSendToOutputPort() {
-        // Arrange
         var processor = new Processor();
         var outputPort = mock(TaxOutputPort.class);
         var service = new GainService(processor, outputPort);
@@ -27,7 +26,6 @@ class GainServiceTest {
                 new OperationDTO("sell", new BigDecimal("20.00"), 5000)
         );
 
-        // Act
         service.calculate(input);
 
         // Assert (capture the value sent to outputPort)
@@ -74,6 +72,6 @@ class GainServiceTest {
 
         service.calculate(List.of());
 
-        verify(outputPort).send(List.of()); // called with empty list
+        verify(outputPort).send(List.of());
     }
 }
