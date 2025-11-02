@@ -10,59 +10,77 @@ public class Processor {
     private static final BigDecimal LIMIT_VALUE = BigDecimal.valueOf(20000);
     private static final BigDecimal TAX_RATE = BigDecimal.valueOf(0.20);
 
-    private BigDecimal totalCost = BigDecimal.ZERO;
-    private int totalQuantity = 0;
-    private BigDecimal accumulatedProfit = BigDecimal.ZERO;
-
     public List<Tax> calculate(List<Operation> operations) {
-        var result = new ArrayList<Tax>();
+        var taxes = new ArrayList<Tax>(operations.size());
+        State state = State.empty();
 
         for (Operation op : operations) {
-            if (op.isBuy()) {
-                processBuy(op);
-                result.add(new Tax(BigDecimal.ZERO));
-            } else {
-                var tax = processSell(op);
-                result.add(new Tax(tax));
-            }
+            var result = applyOperation(state, op);
+            taxes.add(new Tax(result.tax()));
+            state = result.state();
         }
 
-        return result;
+        return taxes;
     }
 
-    private void processBuy(Operation buy) {
-        totalCost = totalCost.add(buy.unitCost().multiply(BigDecimal.valueOf(buy.quantity())));
-        totalQuantity += buy.quantity();
+    private OperationResult applyOperation(State state, Operation op) {
+        if (op.isBuy()) {
+            return applyBuy(state, op);
+        }
+        return applySell(state, op);
     }
 
-    private BigDecimal processSell(Operation sell) {
-        var quantity = BigDecimal.valueOf(sell.quantity());
-        var avg = totalCost.divide(BigDecimal.valueOf(totalQuantity), 2, RoundingMode.HALF_UP);
+    private OperationResult applyBuy(State state, Operation buy) {
+        BigDecimal quantity = BigDecimal.valueOf(buy.quantity());
+        BigDecimal newCost = state.totalCost().add(buy.unitCost().multiply(quantity));
+        int newQuantity = state.totalQuantity() + buy.quantity();
 
-        var saleValue = sell.unitCost().multiply(quantity);
-        var currentProfit = sell.unitCost().subtract(avg).multiply(quantity);
+        return new OperationResult(
+                BigDecimal.ZERO,
+                new State(newCost, newQuantity, state.accumulatedLoss())
+        );
+    }
 
+    private OperationResult applySell(State state, Operation sell) {
+        BigDecimal quantity = BigDecimal.valueOf(sell.quantity());
+
+        BigDecimal averageCost = state.totalCost()
+                .divide(BigDecimal.valueOf(state.totalQuantity()), 2, RoundingMode.HALF_UP);
+
+        BigDecimal saleValue = sell.unitCost().multiply(quantity);
+        BigDecimal profit = sell.unitCost().subtract(averageCost).multiply(quantity);
+
+        BigDecimal accLoss = state.accumulatedLoss();
         BigDecimal tax = BigDecimal.ZERO;
 
         if (saleValue.compareTo(LIMIT_VALUE) <= 0) {
             // Sale up to 20k
-            if (currentProfit.signum() < 0) {
-                accumulatedProfit = accumulatedProfit.add(currentProfit);
+            if (profit.signum() < 0) {
+                accLoss = accLoss.add(profit);
             }
         } else {
             // Sale above 20k
-            accumulatedProfit = accumulatedProfit.add(currentProfit);
+            accLoss = accLoss.add(profit);
 
-            if (accumulatedProfit.compareTo(BigDecimal.ZERO) > 0) {
-                tax = accumulatedProfit.multiply(TAX_RATE).setScale(2, RoundingMode.HALF_UP);
-                accumulatedProfit = BigDecimal.ZERO;
+            if (accLoss.compareTo(BigDecimal.ZERO) > 0) {
+                tax = accLoss.multiply(TAX_RATE).setScale(2, RoundingMode.HALF_UP);
+                accLoss = BigDecimal.ZERO;
             }
         }
 
-        // Update position
-        totalQuantity -= sell.quantity();
-        totalCost = totalCost.subtract(avg.multiply(quantity));
+        BigDecimal newCost = state.totalCost().subtract(averageCost.multiply(quantity));
+        int newQuantity = state.totalQuantity() - sell.quantity();
 
-        return tax;
+        if (newQuantity == 0) {
+            newCost = BigDecimal.ZERO;
+        }
+
+        return new OperationResult(
+                tax,
+                new State(newCost, newQuantity, accLoss)
+        );
+    }
+
+    private record OperationResult(BigDecimal tax, State state) {
     }
 }
