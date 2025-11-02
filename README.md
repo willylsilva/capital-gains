@@ -60,8 +60,8 @@ Docker *(optional)* | latest
 ### Option 1 — Local execution
 
 ```bash
-unzip capital-gains.zip
-cd capital-gains
+unzip capital-gains-java.zip
+cd capital-gains-java
 ./mvnw clean package
 ```
 
@@ -78,10 +78,10 @@ Paste your JSON and press **ENTER**.
 ### Option 2 — Docker execution
 
 ```bash
-unzip capital-gains.zip
-cd capital-gains
-docker build -t capital-gains .
-docker run -it capital-gains
+unzip capital-gains-java.zip
+cd capital-gains-java
+docker build -t capital-gains-java .
+docker run -it capital-gains-java
 ```
 
 Paste your JSON block(s) and press ENTER.
