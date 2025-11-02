@@ -110,7 +110,7 @@ You may also provide multiple blocks sequentially:
 One JSON line per input block:
 
 ```json
-[{"tax":"0.00","error":null},{"tax":"0.00","error":null}]
+[{"tax":"0.00"},{"tax":"0.00"}]
 ```
 
 ---
@@ -120,34 +120,13 @@ One JSON line per input block:
 ### ✅ Input:
 
 ```
-[{"operation":"buy", "unit-cost":10.00, "quantity": 10000},
- {"operation":"sell", "unit-cost":20.00, "quantity": 5000},
- {"operation":"sell", "unit-cost":5.00,  "quantity": 5000}]
+[{"operation":"buy", "unit-cost":10.00, "quantity": 10000},{"operation":"sell", "unit-cost":20.00, "quantity": 5000},{"operation":"sell", "unit-cost":5.00, "quantity": 5000}]
 ```
 
 ### ✅ Output:
 
 ```
-[{"tax":"0.00","error":null},{"tax":"10000.00","error":null},{"tax":"0.00","error":null}]
-```
-
----
-
-## 🧪 Testing Strategy
-
-This project includes tests for each layer:
-
-| Test Type | Target | Purpose |
-|---|---|---|
-Unit | Domain (`Processor`) | Tax rules & rounding  
-Unit | Service (`GainService`) | Input → domain → output orchestration  
-Unit | I/O Adapter | JSON output formatting  
-Unit/E2E | CLI app | Parse stdin, produce stdout, full pipeline  
-
-Run tests:
-
-```bash
-./mvnw test
+[{"tax":0.00},{"tax":10000.00},{"tax":0.00}]
 ```
 
 ---
@@ -181,23 +160,6 @@ Run tests:
 
 ---
 
-## 🌱 Possible Extensions
-
-- REST adapter (Spring Boot controller)
-- Kafka input/output adapters
-- Validation layer (`quantity > 0`, negative prices, etc.)
-- CI pipeline with Jacoco coverage
-- Mutation testing
-
----
-
-## 👤 Author
-
-**Willy**  
-Software Engineer — Java • Distributed Systems • Fintech
-
----
-
 ## ✅ Summary
 
 | Feature | Status |
@@ -206,16 +168,6 @@ Hexagonal architecture | ✅
 Business rules implemented | ✅  
 CLI input/output | ✅  
 Financial rounding | ✅  
-Tests for each layer + E2E | ✅  
+Tests for each layer | ✅  
 No frameworks required | ✅  
 
-This project demonstrates:  
-✔️ Strong architectural design  
-✔️ Correct financial logic  
-✔️ Effective test coverage  
-✔️ Clean, production-ready code
-
----
-
-**Ready for evaluation.**  
-Paste your input and watch the magic happen ✨
